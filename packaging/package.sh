@@ -43,8 +43,8 @@ echo "Collecting installation image..."
 if [[ "@OS@" == mac ]]; then
   cp resources/universal/LEGAL work/image/Cinecred.app/Contents/
 
-  echo "Assembling TAR.GZ archive..."
-  tar -czf out/cinecred-@VERSION@-@OS@-@ARCH@.tar.gz -C work/image/ Cinecred.app/
+  echo "Assembling ZIP archive..."
+  ditto -c -k work/image/ out/cinecred-@VERSION@-@OS@-@ARCH@.zip
 
   echo "Assembling PKG package..."
   pkgbuild --root work/image/ --component-plist resources/pkg/component.plist --identifier Cinecred --install-location /Applications work/Cinecred.pkg

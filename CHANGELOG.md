@@ -5,6 +5,10 @@ Cinecred Changelog
 1.9.2-SNAPSHOT
 --------------
 
+### Fixes
+
+- Switched the TAR.GZ distribution package for macOS to ZIP.
+
 
 1.9.1
 -----

@@ -13,7 +13,7 @@ plugins {
 }
 
 group = "com.loadingbyte"
-version = "1.9.1"
+version = "1.9.2-SNAPSHOT"
 
 val jdkVersion = 25
 val slf4jVersion = "2.0.18"

@@ -41,8 +41,6 @@ echo "Collecting installation image..."
 "$jdk_bin/jpackage" @settings/jpackage $jpackage_args --input app/ --runtime-image work/runtime/ --dest work/image/
 
 if [[ "@OS@" == mac ]]; then
-  cp resources/universal/LEGAL work/image/Cinecred.app/Contents/
-
   echo "Assembling ZIP archive..."
   ditto -c -k work/image/ out/cinecred-@VERSION@-@OS@-@ARCH@.zip
 
@@ -50,7 +48,6 @@ if [[ "@OS@" == mac ]]; then
   pkgbuild --root work/image/ --component-plist resources/pkg/component.plist --identifier Cinecred --install-location /Applications work/Cinecred.pkg
   productbuild --distribution resources/pkg/distribution.dist --package-path work/ --resources images/ out/cinecred-@VERSION@-@ARCH@.pkg
 elif [[ "@OS@" == linux ]]; then
-  cp resources/universal/LEGAL work/image/cinecred/
   rm work/image/cinecred/lib/cinecred.png
 
   echo "Assembling TAR.GZ archive..."

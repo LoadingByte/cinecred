@@ -325,16 +325,6 @@ val preparePlatformPackagingTasks = Platform.entries.map { platform ->
                 "LINUX_SHORTCUT_CATEGORIES" to linuxCategories.joinToString(";", postfix = ";"),
                 "DEB_CONTROL_TEASER" to mainBundles.get().getValue(Locale.ENGLISH).getString("teaser")
                     .wrap(79).replace("\n\n", "\n.\n").prependIndent(" "),
-                "LEGAL_PATH_RUNTIME" to when (platform.os) {
-                    Platform.OS.WINDOWS -> "runtime\\legal"
-                    Platform.OS.MAC -> "runtime/Contents/Home/legal"
-                    Platform.OS.LINUX -> "lib/runtime/legal"
-                },
-                "LEGAL_PATH_APP" to when (platform.os) {
-                    Platform.OS.WINDOWS -> "app\\$mainJarName"
-                    Platform.OS.MAC -> "app/$mainJarName"
-                    Platform.OS.LINUX -> "lib/app/$mainJarName"
-                }
             )
             filter<ReplaceTokens>("tokens" to tokens)
         }

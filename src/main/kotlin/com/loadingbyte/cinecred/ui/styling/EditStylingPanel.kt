@@ -235,18 +235,23 @@ class EditStylingPanel(private val ctrl: ProjectController) :
         }
 
         // Put everything together in a split pane.
-        val splitPane = JSplitPane(JSplitPane.HORIZONTAL_SPLIT, true, leftPanel, rightPanel)
-        // Postpone moving the dividers so that the panes know their height when the dividers are moved.
+        val splitPane = object : JSplitPane(HORIZONTAL_SPLIT, true, leftPanel, rightPanel) {
+            var forceInitialDivLoc = true
+            override fun doLayout() {
+                // Until the split pane has settled, enforce the initial divider location right before each layout.
+                if (forceInitialDivLoc && width > dividerSize)
+                    setDividerLocation(0.225)
+                super.doLayout()
+            }
+        }
+        // Set forceInitialDivLoc to false after a couple of event cycles.
         addHierarchyListener(object : HierarchyListener {
             override fun hierarchyChanged(e: HierarchyEvent) {
                 if (e.id == HierarchyEvent.HIERARCHY_CHANGED &&
                     e.changeFlags.toInt() and HierarchyEvent.SHOWING_CHANGED != 0
                 ) {
                     removeHierarchyListener(this)
-                    SwingUtilities.invokeLater {
-                        splitPane.setDividerLocation(0.225)
-                        SwingUtilities.invokeLater { splitPane.setDividerLocation(0.225) }
-                    }
+                    SwingUtilities.invokeLater { SwingUtilities.invokeLater { splitPane.forceInitialDivLoc = false } }
                 }
             }
         })

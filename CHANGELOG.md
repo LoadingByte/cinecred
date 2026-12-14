@@ -12,6 +12,7 @@ Cinecred Changelog
 
 ### Fixes
 
+- Fixed a crash when a font references glyphs it doesn't contain.
 - Switched the TAR.GZ distribution package for macOS to ZIP.
 
 ### UI Fixes

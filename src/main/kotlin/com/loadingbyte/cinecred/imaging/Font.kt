@@ -409,6 +409,7 @@ class Font private constructor(private val hbFace: MemorySegment) {
 
         private val hbFont: MemorySegment
 
+        private val glyphCount: Int
         private val glyphBoundsCache: Array<Rectangle2D?>
         private val glyphOutlineCache: Array<Path2D.Float?>
 
@@ -462,7 +463,7 @@ class Font private constructor(private val hbFace: MemorySegment) {
             width = hb_style_get_value(hbFont, HB_STYLE_TAG_WIDTH()).toDouble()
             weight = hb_style_get_value(hbFont, HB_STYLE_TAG_WEIGHT()).toDouble()
 
-            val glyphCount = hb_face_get_glyph_count(font.hbFace)
+            glyphCount = hb_face_get_glyph_count(font.hbFace)
             glyphBoundsCache = arrayOfNulls(glyphCount)
             glyphOutlineCache = arrayOfNulls(glyphCount)
         }
@@ -592,7 +593,9 @@ class Font private constructor(private val hbFace: MemorySegment) {
                 for (glyphIdx in 0..<glyphCount) {
                     val curGlyphInfo = hb_glyph_info_t.asSlice(glyphInfo, glyphIdx.toLong())
                     val curGlyphPos = hb_glyph_position_t.asSlice(glyphPos, glyphIdx.toLong())
-                    glyphs[glyphIdx] = hb_glyph_info_t.codepoint(curGlyphInfo)
+                    // Broken fonts may map characters to glyphs that don't exist. Replace those with the missing glyph.
+                    val glyph = hb_glyph_info_t.codepoint(curGlyphInfo)
+                    glyphs[glyphIdx] = if (glyph in 0..<this.glyphCount) glyph else 0
                     charIndices[glyphIdx] = hb_glyph_info_t.cluster(curGlyphInfo)
                     if (glyphIdx != 0 && charIndices[glyphIdx] != charIndices[glyphIdx - 1])
                         x += tracking

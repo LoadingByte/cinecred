@@ -27,9 +27,14 @@ to the various distribution channels.
    script there to build a Windows installer.
    Analogously proceed with macOS x86, macOS ARM, and Linux, but use the
    `package.sh` script for these.
+    * On Windows, exactly one code signing certificate must be available.
+    * On macOS, the command line developer must be installed, exactly one
+      Developer ID Application and one Developer ID Installer certificate must
+      be available in the keychain, and you must have run
+      `xcrun notarytool store-credentials notarytool-password --apple-id X --team-id X --password X`.
     * On Linux, you need the following tools to build DEB and RPM
       packages: `dpkg-deb`, `rpmbuild`, `rpmsign`
-    * To sign the RPM, you need the private `cinecred.com` PGP key and the
+      To sign the RPM, you need the private `cinecred.com` PGP key and the
       following two lines in your `~/.rpmmacros`
       file: `%_signature gpg`, `%_gpg_name cinecred.com`
 3. Upload the resulting packaged files from the `out/` folders to the website.

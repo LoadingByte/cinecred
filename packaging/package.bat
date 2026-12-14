@@ -20,17 +20,31 @@ powershell (new-object System.Net.WebClient).DownloadFile('https://github.com/wi
 msiexec /a work\%wix_msi% TARGETDIR=%~dp0work\wix\ /qn
 del work\%wix_msi%
 
+echo Downloading and extracting signtool...
+set buildtools_zip=sdk-buildtools.zip
+powershell (new-object System.Net.WebClient).DownloadFile('https://www.nuget.org/api/v2/package/Microsoft.Windows.SDK.BuildTools', 'work\%buildtools_zip%')
+powershell Expand-Archive work\%buildtools_zip% -DestinationPath work\buildtools\
+del work\%buildtools_zip%
+FOR /F "delims=" %%F IN ('dir /s /b work\buildtools\signtool.exe ^| findstr x64') DO (set signtool="%%F")
+set sign=%signtool% sign /a /fd sha256 /tr http://time.certum.pl /td sha256 /d Cinecred /du "@URL@"
+
 echo Collecting minimized JRE...
 %jdk_bin%\jlink @settings\jlink --output work\runtime\
 
 echo Collecting installation image...
 %jdk_bin%\jpackage @settings\jpackage @settings\jpackage-windows --name cinecred --icon images\icon.ico --input app\ --runtime-image work\runtime\ --dest work\image\
+attrib -r work\image\cinecred\cinecred.exe
 powershell "$s = Get-Content -Path work\image\cinecred\app\cinecred.cfg | ForEach-Object { $_; if ($_ -eq '[Application]') { 'win.norestart=true' } }; $s | Out-File -FilePath work\image\cinecred\app\cinecred.cfg -Encoding Default"
+
+echo Signing installation image...
+FOR /R work\image\cinecred %%F IN (*.exe *.dll) DO (
+    %signtool% verify /pa /q "%%F" >nul 2>&1 || %sign% "%%F"
+)
 
 echo Assembling ZIP archive...
 powershell Compress-Archive work\image\Cinecred -DestinationPath out\cinecred-@VERSION@-@OS@-@ARCH@.zip
 
-echo Assembling MSI package...
+echo Assembling and signing MSI package...
 REM Collect all languages for which we have .wxl files in three variables (en-US always comes first):
 REM lang_tags = en-US de-DE ...
 REM lang_codes = 1033 1031 ...
@@ -62,6 +76,7 @@ FOR %%P IN (%lang_tags_and_codes%) DO (FOR /F "tokens=1,2 delims=/" %%T IN ("%%P
 ))
 REM Write all available language codes into the .msi
 resources\msi\scripts\SetPackageLanguage.vbs work\out.msi %lang_codes%
+%sign% work\out.msi
 move work\out.msi out\cinecred-@VERSION@-@ARCH@.msi
 
 echo Cleaning up...

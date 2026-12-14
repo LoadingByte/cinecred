@@ -5,6 +5,11 @@ Cinecred Changelog
 1.9.2-SNAPSHOT
 --------------
 
+### Additions
+
+- The distribution packages are now signed, which reduces or even completely
+  eliminates security warnings during installation and on first launch.
+
 ### Fixes
 
 - Switched the TAR.GZ distribution package for macOS to ZIP.

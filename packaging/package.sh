@@ -6,10 +6,11 @@ jdk_dir="work/jdk-$JDK_MAJOR$JDK_MINOR+$JDK_PATCH"
 
 if [[ "@OS@" == mac ]]; then
   jdk_bin="$jdk_dir/Contents/Home/bin"
-  jpackage_args="--name Cinecred --icon images/icon.icns --resource-dir resources/mac @settings/jpackage-mac"
+  app_identity=$(security find-identity -v -p codesigning | awk -F '"' '/Developer ID Application:/ {print $2; exit}')
+  jpackage_args=(--name Cinecred --icon images/icon.icns --resource-dir resources/mac --mac-app-image-sign-identity "$app_identity" @settings/jpackage-mac)
 elif [[ "@OS@" == linux ]]; then
   jdk_bin="$jdk_dir/bin"
-  jpackage_args="--name cinecred"
+  jpackage_args=(--name cinecred)
   for cmd in tar git fakeroot dpkg-deb rpmbuild rpmsign makepkg; do
     if ! command -v $cmd > /dev/null; then
       missing_cmds+=($cmd)
@@ -38,15 +39,25 @@ echo "Collecting minimized JRE..."
 "$jdk_bin/jlink" @settings/jlink $jlink_args --output work/runtime/
 
 echo "Collecting installation image..."
-"$jdk_bin/jpackage" @settings/jpackage $jpackage_args --input app/ --runtime-image work/runtime/ --dest work/image/
+"$jdk_bin/jpackage" @settings/jpackage "${jpackage_args[@]}" --input app/ --runtime-image work/runtime/ --dest work/image/
 
 if [[ "@OS@" == mac ]]; then
+  echo "Notarizing installation image..."
+  ditto -c -k work/image/ work/notarize.zip
+  xcrun notarytool submit work/notarize.zip --keychain-profile notarytool-password --wait
+  xcrun stapler staple work/image/Cinecred.app
+
   echo "Assembling ZIP archive..."
   ditto -c -k work/image/ out/cinecred-@VERSION@-@OS@-@ARCH@.zip
 
-  echo "Assembling PKG package..."
+  echo "Assembling and signing PKG package..."
   pkgbuild --root work/image/ --component-plist resources/pkg/component.plist --identifier Cinecred --install-location /Applications work/Cinecred.pkg
-  productbuild --distribution resources/pkg/distribution.dist --package-path work/ --resources images/ out/cinecred-@VERSION@-@ARCH@.pkg
+  productbuild --distribution resources/pkg/distribution.dist --package-path work/ --resources images/ --sign "Developer ID Installer" --timestamp work/out.pkg
+
+  echo "Notarizing PKG package..."
+  xcrun notarytool submit work/out.pkg --keychain-profile notarytool-password --wait
+  xcrun stapler staple work/out.pkg
+  mv work/out.pkg out/cinecred-@VERSION@-@ARCH@.pkg
 elif [[ "@OS@" == linux ]]; then
   rm work/image/cinecred/lib/cinecred.png
 

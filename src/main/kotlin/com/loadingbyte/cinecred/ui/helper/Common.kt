@@ -358,6 +358,27 @@ interface ComboBoxWrapper {
 }
 
 
+open class VerticallyScrollablePanel(layout: LayoutManager) : JPanel(layout), Scrollable {
+
+    // The important change is made by the first function getScrollableTracksViewportWidth(). By returning true, we fix
+    // the form's width to the width of the surrounding scroll pane viewport, thereby enabling the usage of the comp
+    // constraint "width 100%" or "pushx, growx" to maximally grow a component into the available horizontal space.
+
+    override fun getScrollableTracksViewportWidth() = true
+    override fun getScrollableTracksViewportHeight() = false
+    override fun getPreferredScrollableViewportSize(): Dimension = preferredSize
+
+    // The increment functions are adopted from JTextComponent's implementation.
+
+    override fun getScrollableUnitIncrement(visibleRect: Rectangle, orientation: Int, direction: Int) =
+        if (orientation == SwingConstants.VERTICAL) visibleRect.height / 20 else visibleRect.width / 20
+
+    override fun getScrollableBlockIncrement(visibleRect: Rectangle, orientation: Int, direction: Int) =
+        if (orientation == SwingConstants.VERTICAL) visibleRect.height else visibleRect.width
+
+}
+
+
 class LargeCheckBox(size: Int) : JCheckBox() {
 
     init {

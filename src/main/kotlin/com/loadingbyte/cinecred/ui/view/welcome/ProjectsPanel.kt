@@ -44,7 +44,7 @@ class ProjectsPanel(private val welcomeCtrl: WelcomeCtrlComms) : JPanel() {
     private val cards = CardLayout().also { layout = it }
 
     private val startMemorizedPanel: JPanel
-    private val createConfigureProjectDirLabel = JLabel()
+    private val createConfigureProjectDirTextArea = newLabelTextArea()
     private val createConfigureForm: CreateConfigureForm
     private val createConfigureDoneButton: JButton
     private val createWaitErrorTextArea: JTextArea
@@ -58,7 +58,9 @@ class ProjectsPanel(private val welcomeCtrl: WelcomeCtrlComms) : JPanel() {
             addActionListener { welcomeCtrl.projects_start_onClickOpen() }
         }
 
-        startMemorizedPanel = JPanel(MigLayout("insets 0, wrap", "[grow,fill]")).apply { background = null }
+        startMemorizedPanel = VerticallyScrollablePanel(MigLayout("insets 0, wrap", "[grow,fill]")).apply {
+            background = null
+        }
         val startMemorizedScrollPane = JScrollPane(startMemorizedPanel).apply {
             border = null
             background = null
@@ -118,8 +120,8 @@ class ProjectsPanel(private val welcomeCtrl: WelcomeCtrlComms) : JPanel() {
 
         val createConfigurePanel = JPanel(MigLayout("insets 20, gapy 10, wrap")).apply {
             background = null
-            add(JLabel(l10n("ui.projects.create.projectDir"), FOLDER_ICON, JLabel.LEADING), "split 2, center")
-            add(createConfigureProjectDirLabel)
+            add(JLabel(l10n("ui.projects.create.projectDir"), FOLDER_ICON, JLabel.LEADING), "split 2")
+            add(createConfigureProjectDirTextArea, "growx")
             add(newLabelTextArea(l10n("ui.projects.create.prompt")), "growx")
             add(createConfigureForm, "grow, push")
             add(createConfigureBackButton, "split 2, right")
@@ -177,16 +179,16 @@ class ProjectsPanel(private val welcomeCtrl: WelcomeCtrlComms) : JPanel() {
         startMemorizedPanel.removeAll()
         for (projectDir in projectDirs) {
             val btn = makeOpenButton(
-                "<html>${projectDir.fileName}<br><font color=#888>$projectDir</font></html>",
+                noEllipsisLabel("${projectDir.fileName}<br><font color=#888>$projectDir</font>"),
                 FOLDER_ICON
             )
             btn.addActionListener { welcomeCtrl.projects_start_onClickOpenMemorized(projectDir) }
-            startMemorizedPanel.add(btn)
+            startMemorizedPanel.add(btn, "wmin 100")
         }
     }
 
     fun projects_createConfigure_setProjectDir(prjDir: Path) {
-        createConfigureProjectDirLabel.text = prjDir.pathString
+        createConfigureProjectDirTextArea.text = prjDir.pathString
     }
 
     fun projects_createConfigure_setAccounts(accounts: List<Account>) {

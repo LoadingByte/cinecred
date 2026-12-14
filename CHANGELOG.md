@@ -14,6 +14,10 @@ Cinecred Changelog
 
 - Switched the TAR.GZ distribution package for macOS to ZIP.
 
+### UI Fixes
+
+- Very long project folder names are now better handled in various places.
+
 
 1.9.1
 -----

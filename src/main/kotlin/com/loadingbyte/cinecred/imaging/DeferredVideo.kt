@@ -42,7 +42,7 @@ class DeferredVideo private constructor(
     var numFrames: Int = -1
         get() {
             if (field == -1)
-                field = flows.sumOf { it.numFrames(fpsScaling) }
+                field = flows.scan(0) { frameIdx, flow -> frameIdx + flow.numFrames(fpsScaling) }.max()
             return field
         }
         private set

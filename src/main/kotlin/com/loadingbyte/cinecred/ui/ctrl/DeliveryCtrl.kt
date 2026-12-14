@@ -329,20 +329,26 @@ class DeliveryCtrl(private val projectCtrl: ProjectController) : DeliveryCtrlCom
         tryUpdateTaskbarBadge()
 
         var startTime: Instant? = null
+        var tryStartTime: Instant? = null
         var updatedTime: Instant? = null
         var prevProgress = -1
 
         fun setProgress(progress: Int) {
             if (progress == prevProgress)
                 return
+            val progressRegressed = progress < prevProgress
             prevProgress = progress
             var timeRemaining: Duration? = null
             updatedTime = Instant.now()
             // When we receive a progress notification for the first time, we record the current timestamp.
             if (startTime == null)
                 startTime = updatedTime
-            else
-                timeRemaining = Duration.between(startTime, updatedTime)
+            // The same goes for the start time used for estimating the remaining time. In addition, we also reset it if
+            // the progress went backwards, e.g., because the render job fell back to another encoder.
+            if (tryStartTime == null || progressRegressed)
+                tryStartTime = updatedTime
+            else if (progress > 0)
+                timeRemaining = Duration.between(tryStartTime, updatedTime)
                     .multipliedBy(MAX_RENDER_PROGRESS - progress.toLong()).dividedBy(progress.toLong())
             val jobStatus = RenderJobStatus.Running(progress, timeRemaining)
             for (view in views) view.setRenderJobStatus(jobInfo, jobStatus)

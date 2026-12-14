@@ -13,6 +13,7 @@ Cinecred Changelog
 ### Fixes
 
 - Fixed a crash when a font references glyphs it doesn't contain.
+- Fixed glyphs sometimes being rendered garbled on ARM macOS.
 - Fixed the program crashing or exported videos being cut off when a negative
   page gap makes a page end before the preceding one.
 - Switched the TAR.GZ distribution package for macOS to ZIP.

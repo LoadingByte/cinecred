@@ -15,6 +15,7 @@ import java.nio.channels.FileChannel
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.util.*
+import java.util.concurrent.atomic.AtomicReferenceArray
 import kotlin.io.path.*
 
 
@@ -410,8 +411,10 @@ class Font private constructor(private val hbFace: MemorySegment) {
         private val hbFont: MemorySegment
 
         private val glyphCount: Int
-        private val glyphBoundsCache: Array<Rectangle2D?>
-        private val glyphOutlineCache: Array<Path2D.Float?>
+        // These caches must be atomic because the Java memory model doesn't guarantee properly ordered initialization
+        // if the shared object is mutable, so a concurrent caller could see half-initialized objects.
+        private val glyphBoundsCache: AtomicReferenceArray<Rectangle2D?>
+        private val glyphOutlineCache: AtomicReferenceArray<Path2D.Float?>
 
         init {
             hbFont = hb_font_create(font.hbFace)
@@ -464,8 +467,8 @@ class Font private constructor(private val hbFace: MemorySegment) {
             weight = hb_style_get_value(hbFont, HB_STYLE_TAG_WEIGHT()).toDouble()
 
             glyphCount = hb_face_get_glyph_count(font.hbFace)
-            glyphBoundsCache = arrayOfNulls(glyphCount)
-            glyphOutlineCache = arrayOfNulls(glyphCount)
+            glyphBoundsCache = AtomicReferenceArray(glyphCount)
+            glyphOutlineCache = AtomicReferenceArray(glyphCount)
         }
 
         private fun getMetric(int: MemorySegment, tag: Int): Double {
@@ -480,7 +483,7 @@ class Font private constructor(private val hbFace: MemorySegment) {
 
         /** The returned object is shared; do not mutate it! */
         fun getGlyphBounds(glyph: Int): Rectangle2D {
-            glyphBoundsCache[glyph]?.let { return it }
+            glyphBoundsCache.get(glyph)?.let { return it }
             val bounds: Rectangle2D
             Arena.ofConfined().use { arena ->
                 val extents = hb_glyph_extents_t.allocate(arena)
@@ -493,13 +496,13 @@ class Font private constructor(private val hbFace: MemorySegment) {
                 } else
                     bounds = getGlyphOutline(glyph).bounds2D
             }
-            glyphBoundsCache[glyph] = bounds
+            glyphBoundsCache.set(glyph, bounds)
             return bounds
         }
 
         /** The returned object is shared; do not mutate it! */
         fun getGlyphOutline(glyph: Int): Path2D.Float {
-            glyphOutlineCache[glyph]?.let { return it }
+            glyphOutlineCache.get(glyph)?.let { return it }
             // OpenType specifies that glyphs use the non-zero winding rule, which is convenient, as it means that we
             // can always use the default Path2D constructor.
             val path = Path2D.Float()
@@ -528,7 +531,7 @@ class Font private constructor(private val hbFace: MemorySegment) {
                 hb_font_draw_glyph(hbFont, glyph, hbFuncs, NULL)
                 hb_draw_funcs_destroy(hbFuncs)
             }
-            glyphOutlineCache[glyph] = path
+            glyphOutlineCache.set(glyph, path)
             return path
         }
 

@@ -9,6 +9,7 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.net.http.HttpRequest
 import java.nio.file.Path
+import kotlin.math.max
 
 
 object EtherCalcService : IndependentService() {
@@ -107,7 +108,10 @@ part:sheet"""
             }
             for ((col, colWidth) in look.colWidths.withIndex())
                 body.append("col:").append('A' + col).append(":w:").appendLine(colWidth * 5)
-            body.appendLine("sheet:layout:1")
+            // EtherCalc refuses spreadsheets whose dimensions are missing, zero, or smaller than their contents.
+            val numCols = maxOf(1, look.colWidths.size, if (spreadsheet.numRecords == 0) 0 else spreadsheet.numColumns)
+            body.append("sheet:c:").append(numCols).append(":r:").append(max(1, spreadsheet.numRecords))
+                .appendLine(":layout:1")
                 .appendLine("border:1:1px solid rgb(0,0,0)")
             for ((fontKey, fontNumber) in fontNumbers) {
                 body.append("font:").append(fontNumber).append(':')

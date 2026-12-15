@@ -12,6 +12,7 @@ Cinecred Changelog
 
 ### Fixes
 
+- Creating a new project on EtherCalc no longer fails.
 - Fixed a crash when a font references glyphs it doesn't contain.
 - Fixed glyphs sometimes being rendered garbled on ARM macOS.
 - Fixed the program crashing or exported videos being cut off when a negative

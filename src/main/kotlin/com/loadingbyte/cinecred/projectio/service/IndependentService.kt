@@ -3,6 +3,7 @@ package com.loadingbyte.cinecred.projectio.service
 import com.formdev.flatlaf.util.SystemInfo
 import com.google.gson.Gson
 import com.loadingbyte.cinecred.common.LOGGER
+import com.loadingbyte.cinecred.common.createDirectoriesSafely
 import com.loadingbyte.cinecred.common.createFileSafely
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -61,6 +62,7 @@ abstract class IndependentService : Service {
 
     private fun writeAccountsFile() {
         try {
+            accountsFile.parent.createDirectoriesSafely()
             accountsFile.createFileSafely()
 
             // Adapted from: com.google.api.client.util.store.FileDataStoreFactory

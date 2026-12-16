@@ -17,6 +17,7 @@ Cinecred Changelog
 - Fixed glyphs sometimes being rendered garbled on ARM macOS.
 - Fixed the program crashing or exported videos being cut off when a negative
   page gap makes a page end before the preceding one.
+- Non-Google accounts are now persisted reliably.
 - Switched the TAR.GZ distribution package for macOS to ZIP.
 
 ### UI Fixes

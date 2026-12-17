@@ -305,7 +305,7 @@ class EditStylingPanel(private val ctrl: ProjectController) :
         if (style !is ListedStyle)
             return
         val newName = "${style.name} (${l10n("ui.styling.copiedStyleNameSuffix")})"
-        var copiedStyle = style.copy(ListedStyle::name.st().notarize(newName))
+        var copiedStyle = style.copy(listOf(ListedStyle::name.st().notarize(newName)), identity = UUID.randomUUID())
         val updates = ensureConsistency(stylingTree.getList(style.javaClass) + copiedStyle)
         for ((oldStyle, newStyle) in updates)
             if (oldStyle === copiedStyle) copiedStyle = newStyle else stylingTree.updateListElement(oldStyle, newStyle)

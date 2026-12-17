@@ -55,7 +55,10 @@ fun <S : Style> S.copy(notarizedSettingValue: NotarizedStyleSettingValue<in /* s
 fun <S : Style> S.copy(vararg notarizedSettingValues: NotarizedStyleSettingValue<in /* super */ S>): S =
     copy(notarizedSettingValues.asList())
 
-fun <S : Style> S.copy(notarizedSettingValues: List<NotarizedStyleSettingValue<in /* super */ S>>): S {
+fun <S : Style> S.copy(
+    notarizedSettingValues: List<NotarizedStyleSettingValue<in /* super */ S>>,
+    identity: UUID = this.identity
+): S {
     val settings = getStyleSettings(javaClass)
     val constructorArgs = Array(settings.size) { idx ->
         val setting = settings[idx]

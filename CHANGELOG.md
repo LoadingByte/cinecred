@@ -24,6 +24,7 @@ Cinecred Changelog
 
 ### UI Fixes
 
+- Un/redoing a change to a duplicated style no longer switches to the original.
 - Very long project folder names are now better handled in various places.
 
 

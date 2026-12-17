@@ -397,17 +397,15 @@ class DeferredVideo private constructor(
         private val pageCache: PageCache<Render>
 
         init {
-            blankCanvasPBitmap = Bitmap.allocate(canvasPWorkSpec)
+            blankCanvasPBitmap = Bitmap.allocate(canvasPWorkSpec).zero()
             blankUserPBitmap = Bitmap.allocate(userPWorkSpec)
-            if (grounding != null) {
-                Canvas.forBitmap(blankCanvasPBitmap.zero(), canvasCeiling).use { canvas ->
+            if (grounding != null)
+                Canvas.forBitmap(blankCanvasPBitmap, canvasCeiling).use { canvas ->
                     canvas.fill(Canvas.Shader.Solid(grounding))
                 }
-                canvasP2userP.convert(blankCanvasPBitmap, blankUserPBitmap)
-            } else {
-                blankCanvasPBitmap.zero()
-                blankUserPBitmap.zero()
-            }
+            // Even without grounding, we must convert instead of just zeroing the user bitmap, because all-zero YUV
+            // values represent green instead of black, which is visible in players that ignore the alpha channel.
+            canvasP2userP.convert(blankCanvasPBitmap, blankUserPBitmap)
 
             pageCache = object : PageCache<Render>(
                 progressiveVideo,

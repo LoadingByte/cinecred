@@ -13,6 +13,7 @@ Cinecred Changelog
 ### Fixes
 
 - Creating a new project on EtherCalc no longer fails.
+- Fixed a crash when refreshing multiple Google Sheets simultaneously.
 - Fixed an error when a block with a head or tail has a row with only blank
   cells or invalid picture/video tags.
 - Fixed a crash when a font references glyphs it doesn't contain.

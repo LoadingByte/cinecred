@@ -223,7 +223,9 @@ object GoogleService : Service {
         // because that's not available for Google Docs.
 
         // Try to get the cells of each watched file.
-        for (watcher in dirtyWatchers) {
+        val iter = dirtyWatchers.iterator()
+        while (iter.hasNext()) {
+            val watcher = iter.next()
             var response: com.google.api.services.sheets.v4.model.Spreadsheet? = null
 
             // If an account has been removed, make sure to remove it from the watcher's currentAccount field as well.
@@ -248,7 +250,7 @@ object GoogleService : Service {
                 // so that it is only polled again when the user explicitly requests that.
                 if (response == null) {
                     watcher.callbacks?.problem(ServiceError.SpreadsheetFileForbidden(this))
-                    dirtyWatchers.remove(watcher)
+                    iter.remove()
                 }
             } else {
                 // For watchers for which an account worked previously, use that account to get the current cells.
@@ -273,7 +275,7 @@ object GoogleService : Service {
                     Spreadsheet(sheet.properties.title, matrix)
                 }
                 watcher.callbacks?.content(spreadsheets)
-                dirtyWatchers.remove(watcher)
+                iter.remove()
             }
         }
     }

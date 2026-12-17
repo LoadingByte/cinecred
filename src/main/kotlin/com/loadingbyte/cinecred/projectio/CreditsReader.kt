@@ -883,7 +883,7 @@ private class CreditsReader(
             pictureOrVideoTagKey != null -> {
                 if (hasPlaintext || curLetterStyle != null || multiplePicturesOrVideos)
                     table.log(row, l10nColName, WARN, tagNotLoneMsg(pictureOrVideoTagKey))
-                pictureStyle?.let(BodyElement::Pic) ?: tapeStyle?.let(BodyElement::Tap) ?: BodyElement.Mis
+                pictureStyle?.let(BodyElement::Pic) ?: tapeStyle?.let(BodyElement::Tap) ?: BodyElement.Mis()
             }
             hasPlaintext -> {
                 val missingGlyphLines = styledLines.filter { it.formatted(styling).missesGlyphs }

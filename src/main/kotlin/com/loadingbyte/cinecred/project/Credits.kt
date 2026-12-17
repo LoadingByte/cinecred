@@ -85,7 +85,7 @@ sealed interface BodyElement {
     class Str(val lines: PersistentList<StyledString>) : BodyElement
     class Pic(val sty: PictureStyle) : BodyElement
     class Tap(val sty: TapeStyle) : BodyElement
-    object Mis : BodyElement
+    class Mis : BodyElement
 }
 
 

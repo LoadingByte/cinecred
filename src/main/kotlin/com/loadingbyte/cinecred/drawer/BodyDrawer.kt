@@ -869,7 +869,6 @@ private class RowGauge(
         val bodyElemIdx = row.indexOf(bodyElem)
         var y = cellY + drawingYs[bodyElemIdx]
         when (bodyElem) {
-            is BodyElement.Nil -> {}
             is BodyElement.Str -> {
                 val isLeftmostStrBodyElem = row.subList(0, bodyElemIdx).none { it is BodyElement.Str }
                 val isRightmostStrBodyElem = row.subList(bodyElemIdx + 1, row.size).none { it is BodyElement.Str }
@@ -891,10 +890,11 @@ private class RowGauge(
                     y += fmtStr.height
                 }
             }
-            is BodyElement.Pic, is BodyElement.Tap, is BodyElement.Mis -> {
+            is BodyElement.Nil, is BodyElement.Pic, is BodyElement.Tap, is BodyElement.Mis -> {
                 val width = bodyElem.getWidth(styling)
                 val x = cellX + justify(hJustify, cellWidth, width)
                 when (bodyElem) {
+                    is BodyElement.Nil -> {}
                     is BodyElement.Pic ->
                         bodyElem.sty.toEmbedded(styling)?.also { defImage.drawEmbeddedPicture(it, x, y) }
                     is BodyElement.Tap -> bodyElem.sty.toEmbedded(styling)?.also { defImage.drawEmbeddedTape(it, x, y) }

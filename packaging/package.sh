@@ -43,12 +43,12 @@ echo "Collecting installation image..."
 
 if [[ "@OS@" == mac ]]; then
   echo "Notarizing installation image..."
-  ditto -c -k work/image/ work/notarize.zip
+  ditto -c -k --norsrc work/image/ work/notarize.zip
   xcrun notarytool submit work/notarize.zip --keychain-profile notarytool-password --wait
   xcrun stapler staple work/image/Cinecred.app
 
   echo "Assembling ZIP archive..."
-  ditto -c -k work/image/ out/cinecred-@VERSION@-@OS@-@ARCH@.zip
+  ditto -c -k --norsrc work/image/ out/cinecred-@VERSION@-@OS@-@ARCH@.zip
 
   echo "Assembling and signing PKG package..."
   pkgbuild --root work/image/ --component-plist resources/pkg/component.plist --identifier Cinecred --install-location /Applications work/Cinecred.pkg

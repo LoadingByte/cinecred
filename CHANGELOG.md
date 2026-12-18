@@ -2,8 +2,8 @@ Cinecred Changelog
 ==================
 
 
-1.9.2-SNAPSHOT
---------------
+1.9.2
+-----
 
 ### Additions
 

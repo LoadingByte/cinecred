@@ -1,0 +1,7 @@
+﻿<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="ko-KR">
+  <String Id="Slogan" Value="@SLOGAN_KO@"/>
+  <String Id="ShortcutDlgTitle" Value="{\WixUI_Font_Title}바로 가기"/>
+  <String Id="ShortcutDlgDescription" Value="만들 바로 가기를 선택하십시오."/>
+  <String Id="ShortcutDlgDesktop" Value="바탕 화면에 바로 가기 만들기"/>
+  <String Id="ShortcutDlgStartMenu" Value="시작 메뉴에 바로 가기 만들기"/>
+</WixLocalization>

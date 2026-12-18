@@ -9,6 +9,7 @@ Cinecred Changelog
 
 - The distribution packages are now signed, which reduces or even completely
   eliminates security warnings during installation and on first launch.
+- Added translations to Indonesian and Korean.
 
 ### Fixes
 
